@@ -7,7 +7,7 @@ import pandas as pd
 app = FastAPI()
 
 # Load model
-model = joblib.load("loan_model.pkl")
+model = joblib.load("loan_model_compressed.pkl")
 
 # Schema input
 class LoanData(BaseModel):
