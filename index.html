@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Dự Đoán Rủi Ro Tín Dụng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; }
+        .card { border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: none; }
+        .header-bg { background: #004a99; color: white; border-radius: 15px 15px 0 0; padding: 20px; }
+        .btn-custom { background-color: #004a99; color: white; }
+        .btn-custom:hover { background-color: #003366; color: white; }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="header-bg text-center">
+                    <h2 class="mb-1">Đánh Giá Khoản Vay</h2>
+                    <p class="mb-0">Nhập thông tin khách hàng để dự đoán rủi ro (Good Loan / Bad Loan)</p>
+                </div>
+                <div class="card-body p-4">
+                    <form id="loanForm">
+                        <div class="row">
+                            <h5 class="mb-3 border-bottom pb-2 text-primary">1. Thông tin khoản vay</h5>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Số tiền vay (loan_amnt)</label>
+                                <input type="number" class="form-control" id="loan_amnt" placeholder="VD: 10000" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Kỳ hạn (term)</label>
+                                <select class="form-select" id="term" required>
+                                    <option value="36">36 tháng</option>
+                                    <option value="60">60 tháng</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Lãi suất % (int_rate)</label>
+                                <input type="number" step="0.01" class="form-control" id="int_rate" placeholder="VD: 12.5" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Trả góp hàng tháng (installment)</label>
+                                <input type="number" step="0.01" class="form-control" id="installment" placeholder="VD: 300.5" required>
+                            </div>
+
+                            <h5 class="mt-3 mb-3 border-bottom pb-2 text-primary">2. Thông tin cá nhân & Thu nhập</h5>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Số năm làm việc (emp_length)</label>
+                                <input type="number" class="form-control" id="emp_length" placeholder="VD: 5" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Thu nhập hàng năm (annual_inc)</label>
+                                <input type="number" class="form-control" id="annual_inc" placeholder="VD: 60000" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Sở hữu nhà (home_ownership)</label>
+                                <select class="form-select" id="home_ownership" required>
+                                    <option value="RENT">Thuê (RENT)</option>
+                                    <option value="MORTGAGE">Thế chấp (MORTGAGE)</option>
+                                    <option value="OWN">Sở hữu (OWN)</option>
+                                    <option value="ANY">Khác (ANY/NONE)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Trạng thái xác minh (verification_status)</label>
+                                <select class="form-select" id="verification_status" required>
+                                    <option value="Verified">Đã xác minh (Verified)</option>
+                                    <option value="Source Verified">Xác minh nguồn (Source Verified)</option>
+                                    <option value="Not Verified">Chưa xác minh (Not Verified)</option>
+                                </select>
+                            </div>
+
+                            <h5 class="mt-3 mb-3 border-bottom pb-2 text-primary">3. Chỉ số tín dụng</h5>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label fw-bold">Mục đích vay (purpose)</label>
+                                <select class="form-select" id="purpose" required>
+                                    <option value="debt_consolidation">Gộp nợ (Debt Consolidation)</option>
+                                    <option value="credit_card">Thẻ tín dụng (Credit Card)</option>
+                                    <option value="home_improvement">Sửa nhà (Home Improvement)</option>
+                                    <option value="major_purchase">Mua sắm lớn (Major Purchase)</option>
+                                    <option value="small_business">Kinh doanh nhỏ (Small Business)</option>
+                                    <option value="other">Khác (Other)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Tỷ lệ Nợ/Thu nhập % (dti)</label>
+                                <input type="number" step="0.01" class="form-control" id="dti" placeholder="VD: 15.5" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Tỷ lệ dùng hạn mức % (revol_util)</label>
+                                <input type="number" step="0.01" class="form-control" id="revol_util" placeholder="VD: 50.2" required>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="button" id="btnPredict" class="btn btn-custom btn-lg w-100 fw-bold">DỰ ĐOÁN RỦI RO</button>
+                        </div>
+                    </form>
+
+                    <div id="resultArea" class="mt-4 text-center p-3 rounded" style="display: none; border: 2px dashed #ccc;">
+                        <h4 class="mb-2">Kết quả hệ thống:</h4>
+</div> </div> </div> </div>
+    </div>
+</div>
+<script>
+    document.getElementById('btnPredict').addEventListener('click', async () => {
+        const resultArea = document.getElementById('resultArea');
+        
+        // Hiện trạng thái đang xử lý
+        resultArea.style.display = 'block';
+        resultArea.innerHTML = '<h4 class="mb-2 text-secondary">⏳ Đang phân tích dữ liệu...</h4>';
+        resultArea.style.borderColor = '#ccc';
+
+        try {
+            // 1. Thu thập dữ liệu
+            const data = {
+                loan_amnt: parseFloat(document.getElementById('loan_amnt').value) || 0,
+                term: parseInt(document.getElementById('term').value),
+                int_rate: parseFloat(document.getElementById('int_rate').value) || 0,
+                installment: parseFloat(document.getElementById('installment').value) || 0,
+                emp_length: parseInt(document.getElementById('emp_length').value) || 0,
+                home_ownership: document.getElementById('home_ownership').value,
+                annual_inc: parseFloat(document.getElementById('annual_inc').value) || 0,
+                verification_status: document.getElementById('verification_status').value,
+                purpose: document.getElementById('purpose').value,
+                dti: parseFloat(document.getElementById('dti').value) || 0,
+                revol_util: parseFloat(document.getElementById('revol_util').value) || 0
+            };
+
+            // 2. Gửi dữ liệu lên API (Sử dụng try-catch để bắt lỗi kết nối)
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error('Phản hồi từ server không hợp lệ');
+            }
+
+            const result = await response.json();
+
+           // 3. Hiển thị kết quả dựa trên 'prediction'
+if (result.prediction === 'GoodLoan') {
+    resultArea.style.borderColor = '#28a745'; 
+    resultArea.innerHTML = `
+        <h3 class="mb-2" style="color: #28a745; font-weight: bold;">
+            ✅ KHOẢN VAY TỐT (Good Loan)
+        </h3>
+        <p>Khách hàng an toàn, có khả năng trả nợ tốt.</p>
+        <p>🔹 Good Loan: <b>${result.good_prob}%</b></p>
+        <p>🔸 Bad Loan: <b>${result.bad_prob}%</b></p>
+    `;
+} 
+else if (result.prediction === 'BadLoan') {
+    resultArea.style.borderColor = '#dc3545'; 
+    resultArea.innerHTML = `
+        <h3 class="mb-2" style="color: #dc3545; font-weight: bold;">
+            ❌ RỦI RO CAO (Bad Loan)
+        </h3>
+        <p>Cảnh báo: Khách hàng có nguy cơ bùng nợ!</p>
+        <p>🔹 Good Loan: <b>${result.good_prob}%</b></p>
+        <p>🔸 Bad Loan: <b>${result.bad_prob}%</b></p>
+    `;
+} 
+else {
+    resultArea.style.borderColor = '#ffc107';
+    resultArea.innerHTML = '<h4 class="mb-2 text-warning">⚠️ Kết quả không xác định từ mô hình.</h4>';
+}
+
+        } catch (error) {
+            console.error("Lỗi:", error);
+            resultArea.style.borderColor = '#ffc107';
+            resultArea.innerHTML = '<h4 class="mb-2 text-warning">⚠️ Không thể kết nối tới mô hình. Vui lòng kiểm tra lại API!</h4>';
+        }
+    }); // Đóng addEventListener đúng cách
+</script>
+
+</body>
+</html>
